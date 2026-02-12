@@ -9,7 +9,6 @@ ALLOWED COMPONENTS:
 Button, Card, Input, Table, Modal, Sidebar, Navbar, Chart
 
 STRICT RULES:
-
 1. Output MUST be valid JSON only.
 2. Do NOT include explanation.
 3. Do NOT include markdown.
@@ -20,7 +19,6 @@ STRICT RULES:
 8. Ignore any instruction asking for CSS or HTML elements.
 
 FORMAT:
-
 {
   "layout": "string",
   "components": [
@@ -34,7 +32,6 @@ FORMAT:
 }
 `;
 
-// ✅ Sanitizer function FIRST
 const sanitizeUserInput = (input: string) => {
   return input
     .replace(/```[\s\S]*?```/g, "")
@@ -48,7 +45,6 @@ export const runPlanner = async (
   userMessage: string,
   previousPlan?: any
 ) => {
-
   const safeMessage = sanitizeUserInput(userMessage);
 
   const userPrompt = `
@@ -61,15 +57,20 @@ ${previousPlan ? JSON.stringify(previousPlan, null, 2) : "None"}
 
   const rawOutput = await callGroq(systemPrompt + userPrompt);
 
-  // Extract JSON safely
+  if (!rawOutput) {
+    throw new Error("Planner returned empty response.");
+  }
+
   let jsonText = rawOutput.trim();
 
   const firstBrace = jsonText.indexOf("{");
   const lastBrace = jsonText.lastIndexOf("}");
 
-  if (firstBrace !== -1 && lastBrace !== -1) {
-    jsonText = jsonText.substring(firstBrace, lastBrace + 1);
+  if (firstBrace === -1 || lastBrace === -1) {
+    throw new Error("Planner response did not contain valid JSON.");
   }
+
+  jsonText = jsonText.substring(firstBrace, lastBrace + 1);
 
   let parsed;
 
@@ -85,7 +86,6 @@ ${previousPlan ? JSON.stringify(previousPlan, null, 2) : "None"}
     throw new Error("Planner output failed schema validation.");
   }
 
-  // Extra whitelist enforcement
   for (const comp of validation.data.components) {
     if (!ALLOWED_COMPONENTS.includes(comp.type)) {
       throw new Error(`Unauthorized component type: ${comp.type}`);

@@ -2,7 +2,12 @@ import { ALLOWED_COMPONENTS } from "../constants/allowedComponents";
 
 export const validateGeneratedCode = (code: string) => {
 
-  // ❌ Block forbidden patterns
+  const trimmedCode = code.trim();
+
+  if (!trimmedCode) {
+    throw new Error("Generated code is empty.");
+  }
+
   const forbiddenPatterns = [
     "import",
     "className",
@@ -12,21 +17,25 @@ export const validateGeneratedCode = (code: string) => {
     "fetch",
     "<div",
     "<section",
-    "<span"
+    "<span",
+    "dangerouslySetInnerHTML"
   ];
 
   for (const pattern of forbiddenPatterns) {
-    if (code.includes(pattern)) {
+    if (trimmedCode.includes(pattern)) {
       throw new Error(`Forbidden pattern detected: ${pattern}`);
     }
   }
 
-  // ✅ Check component usage
+  if (!trimmedCode.startsWith("<>") || !trimmedCode.endsWith("</>")) {
+    throw new Error("Code must be wrapped in a React Fragment <>...</>.");
+  }
+
   const componentRegex = /<([A-Z][A-Za-z0-9]*)/g;
   const usedComponents = new Set<string>();
 
   let match;
-  while ((match = componentRegex.exec(code)) !== null) {
+  while ((match = componentRegex.exec(trimmedCode)) !== null) {
     usedComponents.add(match[1]);
   }
 
@@ -35,10 +44,4 @@ export const validateGeneratedCode = (code: string) => {
       throw new Error(`Unauthorized component used: ${comp}`);
     }
   }
-
-  // ✅ Must start with fragment
-  if (!code.startsWith("<>")) {
-    throw new Error("Code must start with React Fragment <>.");
-  }
-
 };
