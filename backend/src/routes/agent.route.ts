@@ -2,8 +2,11 @@ import express from "express";
 import { runPlanner } from "../agents/planner";
 import { runGenerator } from "../agents/generator";
 import { runExplainer } from "./explainer"; 
-import { saveVersion, getVersionHistory, getVersionById } from "../services/version.service";
-
+import {
+  saveVersion,
+  getVersionHistory,
+  getVersionById
+} from "../services/version.service";
 
 const router = express.Router();
 
@@ -17,7 +20,8 @@ router.post("/", async (req, res) => {
 
     const explanation = await runExplainer(plan, code);
 
-    const version = saveVersion(message, plan, code, explanation);
+    // ✅ MUST await
+    const version = await saveVersion(message, plan, code, explanation);
 
     res.json({
       success: true,
@@ -35,32 +39,47 @@ router.post("/", async (req, res) => {
   }
 });
 
+router.get("/history", async (req, res) => {
+  try {
+    const history = await getVersionHistory();
 
-router.get("/history", (req, res) => {
-  res.json({
-    success: true,
-    history: getVersionHistory()
-  });
-});
+    res.json({
+      success: true,
+      history
+    });
 
-
-router.post("/rollback", (req, res) => {
-  const { versionId } = req.body;
-
-  const version = getVersionById(versionId);
-
-  if (!version) {
-    return res.status(404).json({
+  } catch (error: any) {
+    res.status(400).json({
       success: false,
-      error: "Version not found"
+      error: error.message
     });
   }
-
-  res.json({
-    success: true,
-    version
-  });
 });
 
+router.post("/rollback", async (req, res) => {
+  try {
+    const { versionId } = req.body;
+
+    const version = await getVersionById(versionId);
+
+    if (!version) {
+      return res.status(404).json({
+        success: false,
+        error: "Version not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      version
+    });
+
+  } catch (error: any) {
+    res.status(400).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
 
 export default router;

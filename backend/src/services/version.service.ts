@@ -1,41 +1,29 @@
-type Version = {
-  versionId: number;
-  userMessage: string;
-  plan: any;
-  code: string;
-  explanation: string;
-  createdAt: Date;
-};
+import { VersionModel } from "../models/version.model";
 
-let versions: Version[] = [];
-let currentVersionId = 0;
-
-export const saveVersion = (
+export const saveVersion = async (
   userMessage: string,
   plan: any,
   code: string,
   explanation: string
 ) => {
-  currentVersionId++;
 
-  const newVersion: Version = {
-    versionId: currentVersionId,
+  const count = await VersionModel.countDocuments();
+
+  const newVersion = await VersionModel.create({
+    versionId: count + 1,
     userMessage,
     plan,
     code,
-    explanation,
-    createdAt: new Date()
-  };
-
-  versions.push(newVersion);
+    explanation
+  });
 
   return newVersion;
 };
 
-export const getVersionHistory = () => {
-  return versions;
+export const getVersionHistory = async () => {
+  return VersionModel.find().sort({ versionId: 1 });
 };
 
-export const getVersionById = (id: number) => {
-  return versions.find(v => v.versionId === id);
+export const getVersionById = async (id: number) => {
+  return VersionModel.findOne({ versionId: id });
 };
