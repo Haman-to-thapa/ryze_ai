@@ -22,4 +22,4 @@ export const PlanSchema = z.object({
 });
 
 export type PlanType = z.infer<typeof PlanSchema>;
-console.log("PlanSchema:", PlanSchema);
+// console.log("PlanSchema:", PlanSchema);

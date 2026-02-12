@@ -1,36 +1,26 @@
+import axios from "axios";
+import dotenv from "dotenv";
+
+dotenv.config();
+
 export const callGroq = async (prompt: string) => {
 
-  // Generator detection
-  if (prompt.includes("structured UI plan")) {
-    return `
-<>
-  <Navbar />
-  <Card title="Revenue" />
-</>
-`;
-  }
+  const response = await axios.post(
+    "https://api.groq.com/openai/v1/chat/completions",
+    {
+      model: "llama-3.1-8b-instant",
+      messages: [
+        { role: "user", content: prompt }
+      ],
+      temperature: 0.2
+    },
+    {
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json"
+      }
+    }
+  );
 
-  // Explainer detection
-  if (prompt.includes("explanation agent")) {
-    return `
-I created a dashboard layout structure.
-
-The Navbar component is used to provide top-level navigation.
-
-The Card component is used to display revenue information in a structured format.
-
-The title prop was set to "Revenue" to clearly label the card content.
-`;
-  }
-
-  // Planner fallback
-  return `
-{
-  "layout": "dashboard",
-  "components": [
-    { "id": "navbar-1", "type": "Navbar" },
-    { "id": "card-1", "type": "Card", "props": { "title": "Revenue" } }
-  ]
-}
-`;
+  return response.data.choices[0].message.content;
 };

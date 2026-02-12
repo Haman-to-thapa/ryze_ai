@@ -1,45 +1,31 @@
-import { callGroq } from "../services/groq.service";
-import { validateGeneratedCode } from "../validation/code.validator"; 
-
-const systemPrompt = `
-You are a UI code generation agent.
-
-Your task:
-Convert a structured UI plan into valid React JSX.
-
-STRICT RULES:
-
-1. You may ONLY use these components:
-Button, Card, Input, Table, Modal, Sidebar, Navbar, Chart
-
-2. Do NOT create new components.
-3. Do NOT use div, section, span or any HTML elements.
-4. Do NOT generate imports.
-5. Do NOT use className or style.
-6. Do NOT generate explanations.
-7. Output only JSX fragment.
-8. Wrap everything inside a React Fragment: <> ... </>
-
-Return JSX only.
-`;
+import { validateGeneratedCode } from "../validation/code.validator";
 
 export const runGenerator = async (plan: any) => {
 
-  const userPrompt = `
-Here is the UI plan:
-${JSON.stringify(plan, null, 2)}
-`;
+  let jsx = "<>\n";
 
-  const rawOutput = await callGroq(systemPrompt + userPrompt);
+  for (const component of plan.components) {
 
-  if (!rawOutput) {
-    throw new Error("Generator returned empty output.");
+    const { type, props } = component;
+
+    if (props && Object.keys(props).length > 0) {
+
+      const propString = Object.entries(props)
+        .map(([key, value]) => `${key}="${value}"`)
+        .join(" ");
+
+      jsx += `  <${type} ${propString} />\n`;
+
+    } else {
+
+      jsx += `  <${type} />\n`;
+
+    }
   }
 
-  const cleanedOutput = rawOutput.trim();
+  jsx += "</>";
 
-  // Validate before returning
-  validateGeneratedCode(cleanedOutput);
+  validateGeneratedCode(jsx);
 
-  return cleanedOutput;
+  return jsx;
 };
