@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-// import agentRoute from "./routes/agent.route";
+import agentRoute from "./routes/agent.route";
 
 dotenv.config();
 
@@ -10,7 +10,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// app.use("/agent", agentRoute);
+app.use("/agent", agentRoute);
 
 const PORT = 5000;
 

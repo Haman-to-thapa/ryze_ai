@@ -12,7 +12,7 @@ export const ComponentSchema = z.object({
     "Navbar",
     "Chart"
   ]),
-  props: z.record(z.any()).optional(),
+  props: z.record(z.string(), z.any()).optional(),
   children: z.array(z.string()).optional()
 });
 
@@ -22,3 +22,4 @@ export const PlanSchema = z.object({
 });
 
 export type PlanType = z.infer<typeof PlanSchema>;
+console.log("PlanSchema:", PlanSchema);
