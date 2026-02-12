@@ -1,0 +1,131 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, sans-serif;
+}
+
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+.panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #ddd;
+  overflow: hidden;
+}
+
+.panel:last-child {
+  border-right: none;
+}
+
+.panel-header {
+  padding: 12px;
+  font-weight: 600;
+  background: #f5f5f5;
+  border-bottom: 1px solid #ddd;
+}
+
+.panel-header.small {
+  font-size: 14px;
+  background: #fafafa;
+}
+
+/* Chat Panel */
+
+.chat {
+  background: #1e1e1e;
+  color: white;
+}
+
+.chat .panel-header {
+  background: #111;
+  color: white;
+}
+
+.chat textarea {
+  flex: 1;
+  margin: 12px;
+  padding: 10px;
+  background: #2b2b2b;
+  color: white;
+  border: none;
+  resize: none;
+}
+
+.chat button {
+  margin: 12px;
+  padding: 8px;
+  border: none;
+  background: #4f46e5;
+  color: white;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.history-section {
+  padding: 12px;
+}
+
+.history-btn {
+  margin: 4px;
+  padding: 4px 8px;
+  background: #333;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+/* Code Panel */
+
+.editor-section {
+  padding: 12px;
+}
+
+.bottom-section {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.explanation-box {
+  padding: 12px;
+  background: #fafafa;
+  font-size: 14px;
+  max-height: 200px;
+  overflow: auto;
+}
+
+.diff-box {
+  margin-top: 10px;
+  max-height: 200px;
+  overflow: auto;
+  border-top: 1px solid #ddd;
+}
+
+.diff-content {
+  padding: 10px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+/* Preview Panel */
+
+.preview-container {
+  flex: 1;
+  padding: 16px;
+  overflow: auto;
+  background: #f9fafb;
+}
