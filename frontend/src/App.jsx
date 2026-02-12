@@ -5,6 +5,8 @@ import ComponentRenderer from "./components/ComponentRenderer";
 import Editor from "@monaco-editor/react";
 import { diffLines } from "diff";
 
+const API_BASE = "https://ryze-ai.onrender.com";
+
 function App() {
   const [message, setMessage] = useState("");
   const [plan, setPlan] = useState(null);
@@ -24,7 +26,7 @@ function App() {
       setLoading(true);
       setShowDiff(false);
 
-      const res = await axios.post("http://localhost:5000/agent", {
+      const res = await axios.post(`${API_BASE}/agent`, {
         message,
         previousPlan: plan
       });
@@ -43,7 +45,7 @@ function App() {
 
   const fetchHistory = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/agent/history");
+      const res = await axios.get(`${API_BASE}/agent/history`);
       setHistory(res.data.history);
     } catch { }
   };
@@ -52,7 +54,7 @@ function App() {
     try {
       setLoading(true);
 
-      const res = await axios.post("http://localhost:5000/agent/rollback", {
+      const res = await axios.post(`${API_BASE}/agent/rollback`, {
         versionId
       });
 
