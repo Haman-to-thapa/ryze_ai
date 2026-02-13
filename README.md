@@ -51,3 +51,7 @@ The planner outputs strictly:
   "components": [...]
 }
 ```
+
+fontend url = https://ryze-ai-fawn.vercel.app/
+backend url = https://ryze-ai.onrender.com
+github = https://github.com/Haman-to-thapa/ryze_ai
