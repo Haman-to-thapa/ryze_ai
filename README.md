@@ -55,3 +55,4 @@ The planner outputs strictly:
 fontend url = https://ryze-ai-fawn.vercel.app/
 backend url = https://ryze-ai.onrender.com
 github = https://github.com/Haman-to-thapa/ryze_ai
+loom = https://www.loom.com/share/c681ed02ea0e436e9573bf64f3d159d9
